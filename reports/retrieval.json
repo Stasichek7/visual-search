@@ -1,0 +1,22 @@
+{
+  "raw pixels": {
+    "clean": 0.81264,
+    "moved": 0.4939
+  },
+  "PCA (128)": {
+    "clean": 0.8191,
+    "moved": 0.53314
+  },
+  "untrained network": {
+    "clean": 0.69261,
+    "moved": 0.40353
+  },
+  "contrastive, no labels": {
+    "clean": 0.79266,
+    "moved": 0.75385
+  },
+  "contrastive, with labels": {
+    "clean": 0.87253,
+    "moved": 0.82443
+  }
+}
