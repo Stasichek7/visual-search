@@ -2,13 +2,17 @@
 
 [![tests](https://github.com/Stasichek7/visual-search/actions/workflows/tests.yml/badge.svg)](https://github.com/Stasichek7/visual-search/actions/workflows/tests.yml)
 
-Finds similar product photos. A small convolutional network, trained without labels, turns an image into a vector, and an HNSW index written from scratch finds the nearest vectors among 60,000.
+Show it a crooked picture of a boot and it looks for boots among 60,000 pictures. The search takes a third of a millisecond, and nobody ever told it what a boot is.
+
+Two pieces make that work, and both are written from scratch here: a small network that learns from unlabelled pictures what "similar" means, and an HNSW index, the data structure behind most vector databases, that finds neighbours without looking at everything.
 
 ![Moved query images on the left, search results on the right](docs/neighbours.png)
 
 Queries are on the left: test images that were shifted, rotated and zoomed. The eight best matches from the collection follow. Recreate the picture with `python examples/neighbours.py`.
 
-## Search quality
+## When the simple method wins
+
+Does a neural network beat old-fashioned PCA? On clean pictures, it does not.
 
 Precision@10 on Fashion-MNIST: the share of the ten best results that belong to the same class as the query. The collection is the 60,000 training images, and the queries are the 10,000 test images.
 
@@ -20,11 +24,13 @@ Precision@10 on Fashion-MNIST: the share of the ten best results that belong to 
 | **Contrastive network** | no | 79.3% | **75.4%** |
 | Contrastive network with labels | yes | 87.3% | 82.4% |
 
-On clean images plain PCA beats the self-supervised network. Fashion-MNIST items are all centred and the same size, so comparing pixels works. Real photos are not like that: once queries are moved, PCA falls to 53% while the network keeps 75%. With labels the same network leads on both.
+The reason is the data. Fashion-MNIST items are all centred and the same size, so comparing pixels works. Real photos are not like that: once queries are moved, PCA falls to 53% while the network keeps 75%. With labels the same network leads on both.
 
 The movements come from the same family the network was trained on, so this measures the invariance it was taught, not robustness to anything at all.
 
-## Index
+## Finding a neighbour without knocking on every door
+
+An HNSW index is a map with several zoom levels. The search starts on the top one with few points and long jumps, gets close, and goes down for detail.
 
 1,000 queries against 60,000 vectors of 128 dimensions. Recall is the share of the true ten nearest neighbours that were found.
 
